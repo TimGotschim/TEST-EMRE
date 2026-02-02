@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Check-In - Weiterbildung</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.8em;
+            margin-bottom: 10px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border: 2px solid #2196F3;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .info-box h3 {
+            color: #1976D2;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .info-box ol {
+            color: #333;
+            line-height: 1.8;
+            margin-left: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1.2em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.3em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 5px solid #28a745;
+            text-align: center;
+            font-size: 1.1em;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 5px solid #dc3545;
+            text-align: center;
+            font-size: 1.1em;
+        }
+
+        .checkmark {
+            font-size: 4em;
+            color: #28a745;
+            margin-bottom: 15px;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .back-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📱 Weiterbildung Check-In</h1>
+            <p>Bestätigen Sie Ihre Teilnahme</p>
+        </div>
+
+        <div class="content">
+            <div class="info-box">
+                <h3>ℹ️ So einfach geht's:</h3>
+                <ol>
+                    <li><strong>QR-Code scannen</strong> - mit der Kamera Ihres Smartphones</li>
+                    <li><strong>Automatische Weiterleitung</strong> - Sie landen direkt hier</li>
+                    <li><strong>Personalnummer eingeben</strong> - die Veranstaltung ist bereits ausgewählt</li>
+                    <li><strong>Teilnahme bestätigen</strong> - fertig! ✓</li>
+                </ol>
+            </div>
+
+            <form id="checkinForm">
+                <div class="form-group" id="eventIdGroup">
+                    <label for="eventId">🎯 Veranstaltungs-ID:</label>
+                    <input type="text" id="eventId" required placeholder="z.B. WB-2024-001" autocomplete="off" readonly style="background-color: #e9ecef;">
+                    <p id="eventName" style="margin-top: 10px; font-weight: 600; color: #667eea; font-size: 1.1em;"></p>
+                </div>
+                <div class="form-group">
+                    <label for="employeeId">👤 Ihre Personalnummer:</label>
+                    <input type="text" id="employeeId" required placeholder="z.B. 12345" autocomplete="off" autofocus>
+                </div>
+                <button type="submit" class="btn">✓ Teilnahme bestätigen</button>
+            </form>
+
+            <div id="message"></div>
+
+            <div class="back-link">
+                <a href="weiterbildung-tracking.html">← Zurück zur Admin-Ansicht</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Daten aus LocalStorage laden
+        let events = JSON.parse(localStorage.getItem('events')) || [];
+        let participants = JSON.parse(localStorage.getItem('participants')) || [];
+
+        // Check-In Formular
+        document.getElementById('checkinForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const eventId = document.getElementById('eventId').value.trim();
+            const employeeId = document.getElementById('employeeId').value.trim();
+
+            // Prüfen ob Event existiert
+            const event = events.find(e => e.id === eventId);
+            if (!event) {
+                showMessage('error', '❌ Veranstaltung nicht gefunden! Bitte überprüfen Sie die ID.');
+                return;
+            }
+
+            // Prüfen ob bereits eingecheckt
+            if (participants.find(p => p.eventId === eventId && p.employeeId === employeeId)) {
+                showMessage('error', '⚠️ Sie haben sich bereits für diese Veranstaltung registriert!');
+                return;
+            }
+
+            // Teilnahme registrieren
+            const participant = {
+                eventId: eventId,
+                employeeId: employeeId,
+                status: 'Teilgenommen',
+                timestamp: new Date().toISOString()
+            };
+
+            participants.push(participant);
+            localStorage.setItem('participants', JSON.stringify(participants));
+
+            // Erfolgsbestätigung
+            showMessage('success', `
+                <div class="checkmark">✓</div>
+                <strong>Erfolgreich registriert!</strong><br><br>
+                <strong>Veranstaltung:</strong> ${event.name}<br>
+                <strong>Personalnummer:</strong> ${employeeId}<br>
+                <strong>Status:</strong> Teilgenommen
+            `);
+
+            // Formular zurücksetzen
+            this.reset();
+        });
+
+        // Nachricht anzeigen
+        function showMessage(type, message) {
+            const container = document.getElementById('message');
+            const className = type === 'success' ? 'success-message' : 'error-message';
+            container.innerHTML = `<div class="${className}">${message}</div>`;
+            
+            if (type === 'success') {
+                // Nach 5 Sekunden Formular wieder anzeigen
+                setTimeout(() => {
+                    container.innerHTML = '';
+                }, 10000);
+            }
+        }
+
+        // URL-Parameter prüfen und Event-ID automatisch ausfüllen
+        window.addEventListener('load', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const eventParam = urlParams.get('event');
+            
+            if (eventParam) {
+                // Event-ID aus URL-Parameter
+                document.getElementById('eventId').value = eventParam;
+                
+                // Prüfe ob Event existiert und zeige Name an
+                const event = events.find(e => e.id === eventParam);
+                if (event) {
+                    document.getElementById('eventName').textContent = `📋 ${event.name}`;
+                    document.getElementById('eventName').style.display = 'block';
+                }
+                
+                // Fokus auf Personalnummer-Feld
+                document.getElementById('employeeId').focus();
+            } else {
+                // Wenn kein Parameter, Event-ID Feld editierbar machen
+                const eventIdInput = document.getElementById('eventId');
+                eventIdInput.removeAttribute('readonly');
+                eventIdInput.style.backgroundColor = 'white';
+                eventIdInput.focus();
+            }
+        });
+    </script>
+</body>
+</html>
